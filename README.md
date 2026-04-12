@@ -17,11 +17,10 @@ REmm/
 │   ├── model_output.py         # ModelOutput & ModalityResult classes
 │   ├── xgb_model.py            # XGBoost model implementation
 │   ├── rf_model.py             # Random Forest model implementation
-│   ├── fusion.py               # Intra-modal fusion logic
+│   ├── fuser.py                # Final ensemble builder and single fused output
 │   └── README.md               # Model-specific documentation
 │
 ├── dataset.csv
-├── dataset.xls
 ├── Features_of_REM_Behavior_Disorder-Archived_09Apr2026.csv
 ├── REM_Sleep_Behavior_Disorder_Screening_Questionnaire_09Apr2026.csv
 ├── REM_Sleep_Disorder_Questionnaire-Archived_09Apr2026.csv
@@ -40,8 +39,7 @@ During training, the following files are created in `models/output/` (can be del
 models/output/
 ├── modality_result.json     # Final fused model results & metrics
 ├── training_report.txt      # Detailed training report
-├── xgb_model.pkl           # Trained XGBoost model
-├── rf_model.pkl            # Trained Random Forest model
+├── rem_ensemble.pkl         # Final fused ensemble model (XGBoost + RandomForest)
 └── processed_data/
     ├── features.csv        # Preprocessed features
     ├── labels.csv          # Target labels
@@ -168,17 +166,12 @@ class ModalityResult:
 - Feature importance aggregation
 - `train()`, `predict()`, `evaluate()` methods
 
-#### 2e. Fusion Engine (`fusion.py`)
-**IntraModalFusion Class:**
-- Voting-based fusion (majority voting)
-- Weighted voting fusion (custom weights)
-- Averaging-based fusion (probability averaging)
-- Weighted averaging fusion
-
-**REMModalityEnsemble Class:**
-- Orchestrates fusion of multiple models
-- Aggregates feature importance
-- Creates final ModalityResult
+#### 2e. Final Fusion Module (`fuser.py`)
+**REMFuser Class:**
+- Builds a unified ensemble from all trained models
+- Supports voting, weighted voting, averaging, and weighted averaging fusion
+- Saves the final fused ensemble to a single `.pkl` file
+- Loads the ensemble and performs inference on new data
 
 ### 3. Training Orchestrator (`models/train.py`)
 
@@ -218,30 +211,18 @@ modality_result = pipeline.run_complete_pipeline(
 from dataset.preprocess import prepare_dataset
 from models.xgb_model import XGBModel
 from models.rf_model import RFModel
-from models.fusion import REMModalityEnsemble
 
-# 1. Prepare data
-features, labels = prepare_dataset(data_dir='.')
+# 1. Run the complete pipeline
+from models.train import REMTrainingPipeline
 
-# 2. Train XGBoost
-xgb = XGBModel()
-xgb.train(features, labels)
-xgb_output = xgb.get_model_output(features, labels)
+pipeline = REMTrainingPipeline(data_dir='./dataset', output_dir='./models/output')
+modality_result = pipeline.run_complete_pipeline(fusion_method='voting')
 
-# 3. Train Random Forest
-rf = RFModel()
-rf.train(features, labels)
-rf_output = rf.get_model_output(features, labels)
-
-# 4. Fuse predictions
-ensemble = REMModalityEnsemble(fusion_method='voting')
-ensemble.add_model_output(xgb_output)
-ensemble.add_model_output(rf_output)
-modality_result = ensemble.create_modality_result(y_true=labels)
-
-# 5. Access results
 print(modality_result)
-modality_result.save_to_json('results.json')
+
+# The pipeline saves a single fused ensemble file:
+# models/output/rem_ensemble.pkl
+# and the evaluation summary JSON file: models/output/modality_result.json
 ```
 
 ### Custom Model Training
@@ -259,8 +240,10 @@ params = {
 
 xgb = XGBModel(model_name="CustomXGB", **params)
 xgb.train(features, labels)
-xgb.save('my_xgb_model.pkl')
+xgb_output = xgb.get_model_output(features, labels)
 ```
+
+> Note: The standard pipeline saves only one fused ensemble file (`rem_ensemble.pkl`). Individual model `.pkl` files are not created unless you explicitly call `save()` on a model.
 
 ## Output Files
 
@@ -278,9 +261,8 @@ After running the pipeline, the `results/` directory contains:
    - Ensemble performance
    - Top 10 important features
 
-3. **Model Checkpoints**
-   - `xgb_model.pkl` - XGBoost model weights
-   - `rf_model.pkl` - Random Forest model weights
+3. **Ensemble Model**
+   - `rem_ensemble.pkl` - Final fused ensemble (XGBoost + RandomForest)
 
 4. **Processed Data**
    - `features.csv` - Preprocessed features
@@ -345,7 +327,6 @@ pip install pandas numpy scikit-learn xgboost joblib
 
 - `Parkinson_guidelines.docx` - Clinical guidelines (reference)
 - Raw CSV files - Source data for all 4 datasets
-- `dataset.xls` - Alternative format dataset
 
 ## Notes
 

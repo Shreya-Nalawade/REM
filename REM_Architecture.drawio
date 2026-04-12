@@ -27,8 +27,8 @@
                 <mxCell id="model_outputs" value="ModelOutput Objects&lt;br/&gt;(predictions, probabilities,&lt;br/&gt;metrics, importance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#616161;fontColor=#616161;align=center;verticalAlign=middle;" parent="1" vertex="1">
                     <mxGeometry x="990" y="120" width="160" height="60" as="geometry"/>
                 </mxCell>
-                <mxCell id="fusion" value="INTRA-MODAL FUSION&lt;br/&gt;models/fusion.py&lt;br/&gt;IntraModalFusion + REMModalityEnsemble&lt;br/&gt;• Voting/Averaging fusion&lt;br/&gt;• Aggregate importance&lt;br/&gt;• Ensemble metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#0d47a1;fontColor=#0d47a1;align=center;verticalAlign=middle;" parent="1" vertex="1">
-                    <mxGeometry x="430" y="320" width="200" height="120" as="geometry"/>
+                <mxCell id="fusion" value="FUSED ENSEMBLE&lt;br/&gt;models/fuser.py&lt;br/&gt;REMFuser&lt;br/&gt;• Voting/Averaging fusion&lt;br/&gt;• Save single rem_ensemble.pkl&lt;br/&gt;• Ensemble metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#0d47a1;fontColor=#0d47a1;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="430" y="320" width="200" height="140" as="geometry"/>
                 </mxCell>
                 <mxCell id="modality_result" value="MODALITY RESULT&lt;br/&gt;models/model_output.py&lt;br/&gt;ModalityResult (REM)&lt;br/&gt;• Fused predictions&lt;br/&gt;• Ensemble metrics&lt;br/&gt;• Feature importance&lt;br/&gt;• Fusion details" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f8e9;strokeColor=#33691e;fontColor=#33691e;align=center;verticalAlign=middle;" parent="1" vertex="1">
                     <mxGeometry x="770" y="320" width="200" height="120" as="geometry"/>
@@ -36,7 +36,7 @@
                 <mxCell id="orchestrator" value="ORCHESTRATOR&lt;br/&gt;models/train.py&lt;br/&gt;REMTrainingPipeline&lt;br/&gt;• Load &amp; prepare data&lt;br/&gt;• Train models&lt;br/&gt;• Fuse predictions&lt;br/&gt;• Save results" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f57f17;fontColor=#f57f17;align=center;verticalAlign=middle;" parent="1" vertex="1">
                     <mxGeometry x="90" y="520" width="200" height="120" as="geometry"/>
                 </mxCell>
-                <mxCell id="output_files" value="OUTPUT FILES&lt;br/&gt;results/&lt;br/&gt;• modality_result.json&lt;br/&gt;• training_report.txt&lt;br/&gt;• xgb_model.pkl&lt;br/&gt;• rf_model.pkl&lt;br/&gt;• processed_data/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#b71c1c;fontColor=#b71c1c;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                <mxCell id="output_files" value="OUTPUT FILES&lt;br/&gt;models/output/&lt;br/&gt;• modality_result.json&lt;br/&gt;• training_report.txt&lt;br/&gt;• rem_ensemble.pkl&lt;br/&gt;• processed_data/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#b71c1c;fontColor=#b71c1c;align=center;verticalAlign=middle;" parent="1" vertex="1">
                     <mxGeometry x="470" y="520" width="200" height="120" as="geometry"/>
                 </mxCell>
                 <mxCell id="arrow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" parent="1" source="input_data" target="dataset_module" edge="1">

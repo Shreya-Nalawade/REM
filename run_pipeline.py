@@ -61,8 +61,7 @@ def main():
         print(f"\nOutput files saved to: {config['output_dir']}")
         print("  - modality_result.json (predictions and metrics)")
         print("  - training_report.txt (detailed report)")
-        print("  - xgb_model.pkl (XGBoost model)")
-        print("  - rf_model.pkl (Random Forest model)")
+        print("  - rem_ensemble.pkl (final fused ensemble model)")
         print("  - processed_data/ (preprocessed features)")
         
         print("\n✓ Pipeline completed successfully!\n")

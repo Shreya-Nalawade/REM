@@ -79,9 +79,9 @@ ehthumbs.db
 Thumbs.db
 
 # Project specific
-models/output/
 models/results/
 dataset/processed/
 *.pkl
+!models/output/*.pkl
 *.json
 training_report.txt

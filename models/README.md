@@ -11,7 +11,8 @@ models/
 ├── model_output.py       # ModelOutput & ModalityResult classes
 ├── xgb_model.py          # XGBoost model implementation
 ├── rf_model.py           # Random Forest model implementation
-├── fusion.py             # Intra-modal fusion strategies
+├── fuser.py              # Final ensemble builder and single fused .pkl output
+├── fusion.py             # Legacy fusion utilities (optional)
 └── README.md             # This file
 ```
 
@@ -42,8 +43,9 @@ modality_result = pipeline.run_complete_pipeline(fusion_method='voting')
 
 ## Output Files (Created in `output/`)
 
-- `xgb_model.pkl` - Trained XGBoost model (optional)
-- `rf_model.pkl` - Trained Random Forest model (optional)
+- `rem_ensemble.pkl` - Final fused ensemble model (XGBoost + RandomForest combined)
 - `modality_result.json` - Final fused predictions and metrics
 - `training_report.txt` - Detailed performance report
 - `processed_data/` - Preprocessed features and labels
+
+> The standard pipeline generates only one `.pkl` file for deployment: `rem_ensemble.pkl`.

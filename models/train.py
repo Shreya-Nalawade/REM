@@ -17,8 +17,8 @@ sys.path.insert(0, parent_dir)
 from dataset.preprocess import prepare_dataset
 from models.xgb_model import XGBModel
 from models.rf_model import RFModel
-from models.fusion import REMModalityEnsemble, ModalityResult
-from models.model_output import ModelOutput
+from models.fuser import REMFuser
+from models.model_output import ModelOutput, ModalityResult
 
 
 class REMTrainingPipeline:
@@ -43,6 +43,7 @@ class REMTrainingPipeline:
         self.test_labels = None    # Hold-out test labels
         self.models = {}
         self.modality_result: Optional[ModalityResult] = None
+        self.fuser: Optional[REMFuser] = None
         
         # Create output directory
         os.makedirs(output_dir, exist_ok=True)
@@ -183,9 +184,7 @@ class REMTrainingPipeline:
         model_output = xgb_model.get_model_output(self.test_features, self.test_labels)
         model_output.model_name = "XGBoost"  # Ensure correct name
         
-        # Save model
-        xgb_model.save(os.path.join(self.output_dir, 'xgb_model.pkl'))
-        
+        # Note: Model will be saved as part of final ensemble, not separately
         self.models['xgb'] = xgb_model
         return model_output
     
@@ -247,16 +246,14 @@ class REMTrainingPipeline:
         model_output = rf_model.get_model_output(self.test_features, self.test_labels)
         model_output.model_name = "RandomForest"  # Ensure correct name
         
-        # Save model
-        rf_model.save(os.path.join(self.output_dir, 'rf_model.pkl'))
-        
+        # Note: Model will be saved as part of final ensemble, not separately
         self.models['rf'] = rf_model
         return model_output
     
     def fuse_models(self, model_outputs: list, fusion_method: str = "voting",
                    fusion_weights: Optional[Dict[str, float]] = None) -> ModalityResult:
         """
-        Fuse multiple models through intra-modal fusion
+        Fuse multiple models through the unified REMFuser module
         
         Args:
             model_outputs: List of ModelOutput objects
@@ -270,20 +267,47 @@ class REMTrainingPipeline:
         print("STEP 4: INTRA-MODAL FUSION")
         print("="*60)
         
-        ensemble = REMModalityEnsemble(fusion_method=fusion_method)
+        self.fuser = REMFuser(fusion_method=fusion_method, fusion_weights=fusion_weights)
+        self.fuser.add_model('XGBoost', self.models['xgb'], model_outputs[0])
+        self.fuser.add_model('RandomForest', self.models['rf'], model_outputs[1])
         
-        for model_output in model_outputs:
-            ensemble.add_model_output(model_output)
-        
-        # Create modality result using test labels
-        self.modality_result = ensemble.create_modality_result(
-            y_true=self.test_labels,  # Use test labels instead of full dataset
-            fusion_weights=fusion_weights
+        self.modality_result = self.fuser.create_modality_result(
+            X_test=self.test_features,
+            y_true=self.test_labels
         )
         
-        ensemble.print_summary()
-        
+        print("\n" + "FUSED ENSEMBLE SUMMARY")
+        print(f"  Fusion method: {self.modality_result.fusion_method}")
+        print(f"  Models fused: {', '.join([m.model_name for m in self.modality_result.model_outputs])}")
+        print(f"  Ensemble accuracy: {self.modality_result.ensemble_accuracy:.4f}")
         return self.modality_result
+    
+    def create_final_ensemble(self, xgb_output: ModelOutput, rf_output: ModelOutput,
+                             fusion_method: str = "voting",
+                             fusion_weights: Optional[Dict[str, float]] = None) -> None:
+        """
+        Create and save the final fused ensemble as a single .pkl file
+        
+        Args:
+            xgb_output: ModelOutput from XGBoost
+            rf_output: ModelOutput from RandomForest
+            fusion_method: Method for fusing predictions
+            fusion_weights: Optional weights for models
+        """
+        print("\nCreating final fused ensemble...")
+        
+        # Create fuser
+        fuser = REMFuser(fusion_method=fusion_method, fusion_weights=fusion_weights)
+        
+        # Add models to fuser
+        fuser.add_model('XGBoost', self.models['xgb'], xgb_output)
+        fuser.add_model('RandomForest', self.models['rf'], rf_output)
+        
+        # Save as single ensemble .pkl file
+        ensemble_pkl_path = os.path.join(self.output_dir, 'rem_ensemble.pkl')
+        fuser.save_ensemble(ensemble_pkl_path)
+        
+        print(f"\n✓ Final fused ensemble saved: {ensemble_pkl_path}")
     
     def save_results(self) -> None:
         """Save final results to disk"""
@@ -303,7 +327,14 @@ class REMTrainingPipeline:
         report_path = os.path.join(self.output_dir, 'training_report.txt')
         self._save_report(report_path)
         
-        print(f"\n✓ Results saved to {self.output_dir}")
+        # Save the final fused ensemble as one pickled model package
+        if self.fuser:
+            ensemble_pkl_path = os.path.join(self.output_dir, 'rem_ensemble.pkl')
+            self.fuser.save_ensemble(ensemble_pkl_path)
+        else:
+            print("⚠️  No fused ensemble available to save.")
+        
+        print(f"\n✓ All results saved to {self.output_dir}")
     
     def _save_report(self, filepath: str) -> None:
         """Save detailed training report"""
