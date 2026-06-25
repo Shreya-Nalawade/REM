@@ -9,6 +9,10 @@ REmm/
 ├── dataset/
 │   ├── __init__.py
 │   ├── preprocess.py           # Data loading, cleaning, feature extraction
+│   ├── dataset.csv             # Main subject-level tabular dataset
+│   ├── Features_of_REM_Behavior_Disorder-Archived_09Apr2026.csv
+│   ├── REM_Sleep_Behavior_Disorder_Screening_Questionnaire_09Apr2026.csv
+│   ├── REM_Sleep_Disorder_Questionnaire-Archived_09Apr2026.csv
 │   └── [processed data]        # Created dynamically during training
 │
 ├── models/
@@ -20,10 +24,6 @@ REmm/
 │   ├── fuser.py                # Final ensemble builder and single fused output
 │   └── README.md               # Model-specific documentation
 │
-├── dataset.csv
-├── Features_of_REM_Behavior_Disorder-Archived_09Apr2026.csv
-├── REM_Sleep_Behavior_Disorder_Screening_Questionnaire_09Apr2026.csv
-├── REM_Sleep_Disorder_Questionnaire-Archived_09Apr2026.csv
 ├── Parkinson_guidelines.docx
 ├── FILE_INVENTORY.md
 ├── REM_Architecture.drawio

@@ -5,6 +5,10 @@
 ```
 REmm/
 ├── dataset/                    # Data preprocessing module and raw CSV sources
+│   ├── dataset.csv
+│   ├── Features_of_REM_Behavior_Disorder-Archived_09Apr2026.csv
+│   ├── REM_Sleep_Behavior_Disorder_Screening_Questionnaire_09Apr2026.csv
+│   ├── REM_Sleep_Disorder_Questionnaire-Archived_09Apr2026.csv
 ├── models/                     # Model training & fusion module
 │   └── output/                 # Output directory (created dynamically, can be deleted)
 ├── README.md                   # Main project documentation
